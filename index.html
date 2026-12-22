@@ -10,7 +10,8 @@ const leer = async (u, h) => { try { const r = await fetch(u, { cache: 'no-store
   // La API trae el enlace al instante; la copia de la página puede tardar unos minutos en refrescarse.
   const u = await leer('https://api.github.com/repos/' + REPO + '/contents/enlace.txt', { accept: 'application/vnd.github.raw+json' }) || await leer('enlace.txt?' + Date.now());
   if (!u) { t.textContent = 'No se pudo leer el enlace. Revise su conexión.'; b.hidden = false; return; }
-  a.href = u; try { const r = await fetch(u + '/api/salud', { cache: 'no-store', signal: AbortSignal.timeout(12000) }); if (!r.ok) throw 0; location.replace(u); }
+  const c = location.hash.slice(1), destino = u + (/^[A-Za-z0-9_-]{16}$/.test(c) ? '/p/' + c : ''); // #código: presentación de un cliente
+  a.href = destino; try { const r = await fetch(u + '/api/salud', { cache: 'no-store', signal: AbortSignal.timeout(12000) }); if (!r.ok) throw 0; location.replace(destino); }
   catch { t.textContent = 'RENDER está apagado en este momento. Se abre cuando el equipo donde está instalado vuelva a encenderse.'; a.hidden = b.hidden = false; }
 })();
 </script></body></html>
