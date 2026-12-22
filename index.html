@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>RENDER</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#12151c;color:#e8ebf0;font:17px/1.5 system-ui,sans-serif}main{text-align:center;padding:2rem;max-width:28rem}h1{letter-spacing:.12em;font-size:1.6rem}a,button{color:#1a1205;background:#e0a04a;border:0;border-radius:9px;padding:.7rem 1.4rem;font:inherit;text-decoration:none;cursor:pointer}[hidden]{display:none}</style></head>
+<body><main><h1>RENDER</h1><p id="t" role="status">Abriendo…</p><p><a id="a" hidden>Entrar</a> <button id="b" hidden onclick="location.reload()">Reintentar</button></p></main>
+<script>
+const REPO = 'jasv075-droid/render', t = document.getElementById('t'), a = document.getElementById('a'), b = document.getElementById('b');
+const valido = (x) => /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(x.trim()) ? x.trim() : null;
+const leer = async (u, h) => { try { const r = await fetch(u, { cache: 'no-store', headers: h, signal: AbortSignal.timeout(8000) }); return r.ok ? valido(await r.text()) : null; } catch { return null; } };
+(async () => {
+  // La API trae el enlace al instante; la copia de la página puede tardar unos minutos en refrescarse.
+  const u = await leer('https://api.github.com/repos/' + REPO + '/contents/enlace.txt', { accept: 'application/vnd.github.raw+json' }) || await leer('enlace.txt?' + Date.now());
+  if (!u) { t.textContent = 'No se pudo leer el enlace. Revise su conexión.'; b.hidden = false; return; }
+  a.href = u; try { await fetch(u, { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(12000) }); location.replace(u); }
+  catch { t.textContent = 'RENDER está apagado en este momento. Se abre cuando el equipo donde está instalado vuelva a encenderse.'; a.hidden = b.hidden = false; }
+})();
+</script></body></html>
